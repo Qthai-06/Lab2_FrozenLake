@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Lab 2: Single-Agent Reinforcement Learning — FrozenLake (Q-Learning & SARSA)
 
 > **Ngày tạo:** 2026-12-16  
@@ -6,6 +5,7 @@
 > **Tech Stack:** Python, Gymnasium (`FrozenLake-v1`), NumPy, Matplotlib, PyYAML, Jupyter Notebook
 
 ## 1. Mục tiêu (Objectives)
+
 - [ ] Hiểu và biểu diễn bài toán RL rời rạc bằng `Q-table` trên môi trường `FrozenLake-v1` (4×4 và 8×8).
 - [ ] Nắm vững chính sách $\varepsilon$-greedy exploration và chiến lược giảm dần $\varepsilon$ (epsilon decay).
 - [ ] Cài đặt **Bài 1:** Thuật toán **Q-learning** (Off-policy TD Control) đạt Q-table hội tụ và tỉ lệ thắng tăng dần.
@@ -15,12 +15,14 @@
 - [ ] Hoàn thành 5 câu hỏi lý thuyết & phân tích ở **Phần C** trong `docs/report_answers.md`.
 
 ## 2. Yêu cầu hệ thống (Prerequisites)
+
 - Python >= 3.10
 - Môi trường ảo `.venv`
 - Các thư viện trong `requirements.txt` (`gymnasium`, `numpy`, `matplotlib`, `pyyaml`, `ipykernel`, `pytest`)
 - VS Code (có extension Python & Jupyter) hoặc JupyterLab
 
 ## 3. Cấu trúc thư mục
+
 - `src/`: Mã nguồn chính (gợi ý chia module khi bắt đầu code: `q_learning.py`, `sarsa.py`, `evaluate.py`, `visualize.py`).
 - `configs/`: Các tệp cấu hình siêu tham số (`hyperparameters.yaml`).
 - `data/`: Dữ liệu đầu ra trong quá trình thử nghiệm:
@@ -31,6 +33,7 @@
 - Tài liệu gốc tại thư mục root: `Lab2.pdf`, `lab_folder_scaffolder_skill.md`.
 
 ## 4. Hướng dẫn thiết lập & Chạy thử (Setup & Usage)
+
 ```powershell
 # 1. Sao chép mẫu biến môi trường
 Copy-Item .env.example .env
@@ -45,8 +48,6 @@ pip install -r requirements.txt
 ```
 
 ## 5. Kết quả & Ghi chú (Results & Learnings)
+
 - Ghi lại các lần chạy thử nghiệm, siêu tham số và nhận xét vào [`docs/notes.md`](docs/notes.md).
 - Hoàn thiện phần trả lời báo cáo cho 5 câu hỏi Phần C tại [`docs/report_answers.md`](docs/report_answers.md).
-=======
-# Lab2_FrozenLake
->>>>>>> 9029e13e241ba97c26dbfad7471a84457fa144b3
