@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Lab 2: Single-Agent Reinforcement Learning — FrozenLake (Q-Learning & SARSA)
 
 > **Ngày tạo:** 2026-12-16  
@@ -46,3 +47,6 @@ pip install -r requirements.txt
 ## 5. Kết quả & Ghi chú (Results & Learnings)
 - Ghi lại các lần chạy thử nghiệm, siêu tham số và nhận xét vào [`docs/notes.md`](docs/notes.md).
 - Hoàn thiện phần trả lời báo cáo cho 5 câu hỏi Phần C tại [`docs/report_answers.md`](docs/report_answers.md).
+=======
+# Lab2_FrozenLake
+>>>>>>> 9029e13e241ba97c26dbfad7471a84457fa144b3
