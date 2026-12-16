@@ -1,0 +1,27 @@
+# Cấu hình siêu tham số tham khảo cho Lab 2 — FrozenLake (Q-Learning & SARSA)
+
+environment:
+  env_id: "FrozenLake-v1"
+  map_name: "4x4"        # Có thể đổi sang "8x8" (cần tăng num_episodes lớn hơn)
+  is_slippery: true      # false: kiểm chứng công thức; true: bài toán stochastic theo đề
+  seed: 42
+
+training:
+  num_episodes: 10000
+  max_steps_per_episode: 100
+  alpha: 0.1             # Learning rate
+  gamma: 0.99            # Discount factor
+  epsilon_start: 1.0     # Khám phá 100% lúc đầu
+  epsilon_min: 0.01
+  epsilon_decay: 0.9995
+
+experiments:
+  # Các mức epsilon decay dùng cho thí nghiệm so sánh ở Bài 2
+  epsilon_decay_values:
+    - 0.99
+    - 0.999
+    - 0.9995
+
+evaluation:
+  eval_episodes: 1000
+  moving_avg_window: 100
