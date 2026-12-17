@@ -1,0 +1,5 @@
+algorithm,map_name,is_slippery,epsilon_decay,episodes,win_rate,hole_rate,timeout_rate,avg_steps,is_mock
+q_learning,4x4,True,0.999,2000,0.64,0.29,0.07,41.73,True
+sarsa,4x4,True,0.999,2000,0.712,0.182,0.106,45.21,True
+q_learning,4x4,True,0.99,2000,0.305,0.64,0.055,21.01,True
+q_learning,4x4,True,0.9995,2000,0.6,0.36,0.04,21.43,True
