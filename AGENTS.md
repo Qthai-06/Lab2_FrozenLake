@@ -11,6 +11,7 @@ Các tệp nền tảng thuộc `WP1.1` đã được kiểm thử chuẩn hóa 
 - `src/utils.py`
 - `src/contract.py`
 - `src/__init__.py` *(chỉ bổ sung re-export khi ghép bài ở `WP7.1` nếu cần)*
+- `src/q_learning.py` *(đã hoàn thiện & merge từ `WP2.1` — `win_rate == 1.0` trên bản đồ không trơn; `WP3.1` tham khảo làm mẫu chuẩn, `WP4` import trực tiếp)*
 - `tests/test_utils.py`
 - `configs/hyperparameters.yaml`
 - `outputs/logs/mock/*`
@@ -23,8 +24,8 @@ Quy tắc vàng: **Code thuật toán luôn đặt trong `src/*.py`; mỗi WP c�
 
 | Mã WP | Thành viên | Tệp Code & Notebook được phép tạo/sửa | Đầu ra (Output) lưu tại đâu? | Lưu ý chống xung đột |
 | :--- | :--- | :--- | :--- | :--- |
-| **WP2.1** | Lê Minh Tân | `src/q_learning.py`, `tests/test_q_learning.py`, `notebooks/02-q-learning.ipynb` | Hàm `train_q_learning(env, config) -> dict` | Logic viết ở `src/q_learning.py`; notebook chỉ `import` để chạy kiểm chứng. |
-| **WP3.1** | Lưu Nhựt Tân | `src/sarsa.py`, `tests/test_sarsa.py`, `notebooks/03-sarsa.ipynb` | Hàm `train_sarsa(env, config) -> dict` | Logic viết ở `src/sarsa.py`; notebook chỉ `import` để chạy kiểm chứng. |
+| **WP2.1** | Lê Minh Tân | `src/q_learning.py`, `tests/test_q_learning.py`, `notebooks/02-q-learning.ipynb` | ✅ Đã xong (`src/q_learning.py`, `notebooks/02-q-learning.ipynb`) | Logic đặt ở `src/q_learning.py`; có thể bổ sung thêm `tests/test_q_learning.py` nếu cần. |
+| **WP3.1** | Lưu Nhựt Tân | `src/sarsa.py`, `tests/test_sarsa.py`, `notebooks/03-sarsa.ipynb` | Hàm `train_sarsa(env, config) -> dict` | Tham khảo mẫu `src/q_learning.py`; **không** viết hàm vào `01-exploration.ipynb`. |
 | **WP4.1–4.2** | Nguyễn Vĩnh Phú | `src/experiments.py`, `notebooks/04-experiments-viz.ipynb` *(phần chạy log)* | `outputs/logs/*.json`, `outputs/logs/experiment_summary.csv` | Import `LOGS_DIR` từ `src`; **không** sửa tệp trong `outputs/logs/mock/`. |
 | **WP5.1–5.2** | Nguyễn Văn Khải | `src/visualize.py`, `notebooks/04-experiments-viz.ipynb` *(phần vẽ)* | `outputs/figures/01_...png` → `04_...png` | Import `MOCK_LOGS_DIR` / `LOGS_DIR` / `FIGURES_DIR` từ `src`. Lúc chờ `WP4` đọc từ `MOCK_LOGS_DIR`, khi có log thật đổi sang `LOGS_DIR`. |
 | **WP6.1–6.2** | Võ Thế Đại | `outputs/report.md`, `docs/notes.md` | `outputs/report.md` (5 Câu Phần C) | Gắn dẫn chứng số liệu từ `outputs/logs/experiment_summary.csv` và hình từ `outputs/figures/`. |
@@ -140,13 +141,14 @@ from src import (
 
 Trước khi commit & mở PR / push kết quả của mỗi WP, thành viên (hoặc Agent) phải chạy đủ các bước kiểm tra sau:
 
-1. **Chạy toàn bộ bộ test & smoke test để đảm bảo không phá vỡ nền tảng `WP1.1`:**
+1. **Chạy `git pull origin main` trước khi bắt đầu và trước khi push** (tuyệt đối không sửa đè `notebooks/01-exploration.ipynb`).
+2. **Chạy toàn bộ bộ test & smoke test để đảm bảo không phá vỡ nền tảng `WP1.1`:**
    ```powershell
    .\.venv\Scripts\python.exe -m pytest -v
    .\.venv\Scripts\python.exe main.py --smoke-test
    ```
-2. **(Với `WP2.1` & `WP3.1`) Kiểm chứng công thức trên bản đồ không trơn trước:**
+3. **(Với `WP3.1`) Kiểm chứng công thức trên bản đồ không trơn trước:**
    - Chạy thử với `make_env(map_name="4x4", is_slippery=False, seed=42)` khoảng `2000–3000` episodes $\rightarrow$ `evaluate_policy(...)["win_rate"]` phải đạt **`1.0` (100%)**.
    - Sau đó mới chạy với `is_slippery=True` (`10000` episodes) và kiểm tra `validate_train_result(result, n_states=16, n_actions=4) == True`.
-3. **Mẫu câu lệnh gợi ý để thành viên giao việc cho AI Agent của mình:**
+4. **Mẫu câu lệnh gợi ý để thành viên giao việc cho AI Agent của mình:**
    > *"Hãy đọc kỹ `AGENTS.md`, `docs/lab2_description.md` và `configs/hyperparameters.yaml` trước. Sau đó triển khai nhiệm vụ `<Mã WP của bạn>` đúng quy ước file `src/`, `notebooks/` và thư mục đầu ra `outputs/` trong `AGENTS.md`, viết thêm test kiểm chứng và chạy `pytest -v`."*
