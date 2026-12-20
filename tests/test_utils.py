@@ -22,6 +22,11 @@ from src.contract import (  # noqa: E402
     validate_train_result,
 )
 from src.utils import (  # noqa: E402
+    FIGURES_DIR,
+    LOGS_DIR,
+    MOCK_LOGS_DIR,
+    OUTPUTS_DIR,
+    REPORT_PATH,
     classify_outcome,
     epsilon_greedy,
     evaluate_policy,
@@ -216,7 +221,13 @@ def test_contract_validation_and_io_roundtrip(tmp_path: Path) -> None:
 
 
 def test_committed_mock_files_valid() -> None:
-    mock_dir = ROOT / "data" / "outputs" / "mock"
+    assert OUTPUTS_DIR == ROOT / "outputs"
+    assert LOGS_DIR == OUTPUTS_DIR / "logs"
+    assert MOCK_LOGS_DIR == LOGS_DIR / "mock"
+    assert FIGURES_DIR == OUTPUTS_DIR / "figures"
+    assert REPORT_PATH == OUTPUTS_DIR / "report.md"
+
+    mock_dir = MOCK_LOGS_DIR
     expected_jsons = (
         "mock_q_learning_4x4.json",
         "mock_sarsa_4x4.json",
@@ -240,3 +251,4 @@ def test_committed_mock_files_valid() -> None:
         env.close()
 
     assert (mock_dir / "mock_summary.csv").exists()
+    assert REPORT_PATH.exists()

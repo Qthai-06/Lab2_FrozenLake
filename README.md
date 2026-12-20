@@ -1,6 +1,6 @@
 # Lab 2: Single-Agent Reinforcement Learning — FrozenLake (Q-Learning & SARSA)
 
-> **Ngày tạo:** 2026-12-16  
+> **Ngày tạo:** 2026-12-16 | **Cập nhật cấu trúc `outputs/`:** 2026-12-20  
 > **Trạng thái:** 🚧 Đang thực hiện (In Progress)  
 > **Tech Stack:** Python, Gymnasium (`FrozenLake-v1`), NumPy, Matplotlib, PyYAML, Jupyter Notebook
 
@@ -12,30 +12,51 @@
 - [ ] Cài đặt **Bài 2:** Thuật toán **SARSA** (On-policy TD Control) theo quy trình 7 bước và đánh giá chính sách sau huấn luyện.
 - [ ] Vẽ **learning curve** so sánh Q-learning và SARSA trên cùng biểu đồ khi `is_slippery=True`.
 - [ ] Thử nghiệm thay đổi **epsilon decay**, phân tích kết quả và giải thích vì sao SARSA thường "an toàn" hơn Q-learning.
-- [ ] Hoàn thành 5 câu hỏi lý thuyết & phân tích ở **Phần C** trong `docs/report_answers.md`.
+- [ ] Hoàn thành 5 câu hỏi lý thuyết & phân tích ở **Phần C** trong [`outputs/report.md`](outputs/report.md).
 
 ## 2. Yêu cầu hệ thống (Prerequisites)
 
-- Python >= 3.10
+- Python >= 3.10 (khuyến nghị Python 3.11)
 - Môi trường ảo `.venv`
 - Các thư viện trong `requirements.txt` (`gymnasium`, `numpy`, `matplotlib`, `pyyaml`, `ipykernel`, `pytest`)
-- VS Code (có extension Python & Jupyter) hoặc JupyterLab
+- VS Code (có extension Python & Jupyter) hoặc Google Colab
 
-## 3. Cấu trúc thư mục
+## 3. Cấu trúc thư mục dự án (Chuẩn hóa theo `outputs/` ở gốc)
 
-- `src/`: Mã nguồn dùng chung của nhóm:
-  - `utils.py`: `load_config`, `set_seed`, `make_env`, `classify_outcome`, `greedy_action`, `epsilon_greedy`, `evaluate_policy`, `moving_average`.
-  - `contract.py`: Chuẩn hóa kết quả huấn luyện (`build_train_result`, `validate_train_result`), lưu/đọc JSON/CSV và sinh dữ liệu mẫu (`generate_mock_train_result`).
-  - *(Các module tiếp theo)*: `q_learning.py` (WP2.1), `sarsa.py` (WP3.1), `visualize.py` (WP5).
-- `tests/`: Bộ kiểm thử đơn vị `pytest` (`test_utils.py`).
-- `configs/`: Các tệp cấu hình siêu tham số (`hyperparameters.yaml`).
-- `data/`: Dữ liệu đầu ra trong quá trình thử nghiệm:
-  - `data/figures/`: Ảnh biểu đồ learning curve và trực quan hóa Q-table/policy.
-  - `data/outputs/mock/`: Dữ liệu mẫu chuẩn schema (`mock_q_learning_4x4.json`, `mock_sarsa_4x4.json`, `mock_summary.csv`) để WP5 vẽ thử trước.
-  - `data/outputs/*.npy|*.npz|*.pkl`: Kết quả nhị phân lớn (bị bỏ qua bởi `.gitignore`).
-- `notebooks/`: Notebook khám phá, smoke test WP1.1 và tích hợp thực nghiệm (`01-exploration.ipynb`).
-- `docs/`: Tài liệu đề bài (`Lab2.pdf`), nhật ký thực nghiệm (`notes.md`) và khung trả lời 5 câu hỏi Phần C (`report_answers.md`).
-- Thư mục gốc: `AGENTS.md` (quy ước bắt buộc cho thành viên & AI Agent), `lab_folder_scaffolder_skill.md`, `requirements.txt`, `.env.example`, `.gitignore`.
+```text
+Lab2_FrozenLake/
+├── AGENTS.md                        # Quy ước bắt buộc cho thành viên & AI Agent
+├── README.md                        # Tài liệu hướng dẫn chính (file này)
+├── main.py                          # Entry point chạy smoke test / full pipeline
+├── requirements.txt                 # Thư viện Python cần thiết
+├── configs/
+│   └── hyperparameters.yaml         # Siêu tham số chuẩn & lưới epsilon_decay
+├── docs/
+│   ├── Lab2.pdf                     # Đề bài thực hành gốc
+│   ├── lab2_description.md          # Đặc tả kiến trúc & thiết kế chi tiết Lab 2
+│   └── notes.md                     # Nhật ký thử nghiệm siêu tham số
+├── notebooks/                       # Mỗi WP có notebook chạy thử riêng (không sửa đè lên nhau)
+│   ├── 01-exploration.ipynb         # WP1.1: Khám phá FrozenLake & Smoke Test
+│   ├── 02-q-learning.ipynb          # WP2.1: Chạy thử Bài 1 (gọi từ src/q_learning.py)
+│   ├── 03-sarsa.ipynb               # WP3.1: Chạy thử Bài 2 (gọi từ src/sarsa.py)
+│   ├── 04-experiments-viz.ipynb     # WP4 & WP5: Chạy thực nghiệm & xem trước biểu đồ
+│   └── 05-final-report.ipynb        # WP7.1: Notebook tích hợp nộp bài (Restart & Run All)
+├── src/                             # MỌI CODE THUẬT TOÁN & XỬ LÝ LÕI ĐẶT TẠI ĐÂY
+│   ├── __init__.py                  # Re-export toàn bộ hàm & hằng đường dẫn outputs/
+│   ├── utils.py                     # WP1.1: Đường dẫn outputs/, seed, env, epsilon_greedy, evaluate, moving_avg
+│   ├── contract.py                  # WP1.1: build/validate_train_result, JSON/CSV I/O, mock generator
+│   ├── q_learning.py                # WP2.1: Hàm train_q_learning(env, config)
+│   ├── sarsa.py                     # WP3.1: Hàm train_sarsa(env, config)
+│   ├── experiments.py               # WP4:   Chạy thực nghiệm -> lưu vào outputs/logs/
+│   └── visualize.py                 # WP5:   Vẽ biểu đồ & Heatmap -> lưu vào outputs/figures/
+├── tests/                           # Bộ kiểm thử đơn vị pytest
+│   └── test_utils.py                # WP1.1: 12 unit tests nền tảng
+└── outputs/                         # TOÀN BỘ KẾT QUẢ CHẠY RA ĐỀU NẰM TẠI ĐÂY
+    ├── logs/                        # WP4: Log JSON & experiment_summary.csv
+    │   └── mock/                    # WP1.1: Bộ log mẫu sẵn cho WP5 vẽ thử trước
+    ├── figures/                     # WP5: Toàn bộ ảnh biểu đồ PNG (01_...png -> 04_...png)
+    └── report.md                    # WP6: Báo cáo trả lời 5 câu hỏi Phần C
+```
 
 ## 4. Hướng dẫn thiết lập & Chạy thử (Setup & Usage)
 
@@ -48,44 +69,49 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-# 2. Chạy bộ kiểm thử đơn vị để xác nhận môi trường chuẩn (12 tests)
+# 2. Chạy kiểm thử đơn vị & smoke test entry point
 pytest -v
+python main.py --smoke-test
 
-# 3. Mở notebook khám phá (hỗ trợ cả VS Code local lẫn mở trực tiếp trên Google Colab)
-# notebooks/01-exploration.ipynb
+# 3. Khi nhóm đã ghép đủ WP2–WP5, chạy trọn bộ pipeline ra outputs/
+python main.py
 ```
 
-## 5. Hướng dẫn phối hợp Nhóm 3 theo từng WP (Chuẩn giao tiếp WP1.1)
+## 5. Hướng dẫn phối hợp Nhóm 3 theo từng WP (Code ở đâu? Output rơi vào đâu?)
 
-> **Quan trọng khi dùng AI Coding Agent:** Trước khi bắt đầu code, hãy bảo Agent của bạn đọc file **[`AGENTS.md`](AGENTS.md)** để nắm rõ danh sách file khóa, quy tắc chống xung đột Git và 5 lưu ý tránh bug RL.
+> **Quan trọng khi dùng AI Coding Agent:** Trước khi bắt đầu code, hãy bảo Agent của bạn đọc **[`AGENTS.md`](AGENTS.md)** và **[`docs/lab2_description.md`](docs/lab2_description.md)** để nắm rõ danh sách file khóa, quy tắc chống xung đột Git và 5 lưu ý tránh bug RL.
 
-Để cả nhóm làm việc **song song** không bị xung đột hay lệch định dạng dữ liệu, các thành viên tuân thủ quy ước sau:
+### 5.1. Bản đồ Code & Output theo từng thành viên
 
-### 5.1. Phân công file & chữ ký hàm chuẩn
+| Mã WP | Phụ trách | Viết code chính ở đâu? | Chạy thử / Demo ở đâu? | Kết quả đầu ra (Output) rơi vào đâu? |
+| :--- | :--- | :--- | :--- | :--- |
+| **WP1.1** | Lê Quốc Thái | `src/utils.py`, `src/contract.py`, `main.py` | `notebooks/01-exploration.ipynb`, `tests/test_utils.py` | `outputs/logs/mock/*.json`, `outputs/logs/mock/mock_summary.csv` |
+| **WP2.1** | Lê Minh Tân | `src/q_learning.py` (`train_q_learning`) | `notebooks/02-q-learning.ipynb`, `tests/test_q_learning.py` | Trả về `dict` chuẩn `build_train_result(...)` cho `WP4` gọi |
+| **WP3.1** | Lưu Nhựt Tân | `src/sarsa.py` (`train_sarsa`) | `notebooks/03-sarsa.ipynb`, `tests/test_sarsa.py` | Trả về `dict` chuẩn `build_train_result(...)` cho `WP4` gọi |
+| **WP4.1–4.2** | Nguyễn Vĩnh Phú | `src/experiments.py` (`run_all_experiments`) | `notebooks/04-experiments-viz.ipynb` | `outputs/logs/*.json` & `outputs/logs/experiment_summary.csv` |
+| **WP5.1–5.2** | Nguyễn Văn Khải | `src/visualize.py` (`generate_all_figures`) | `notebooks/04-experiments-viz.ipynb` | `outputs/figures/01_...png` → `04_...png` |
+| **WP6.1–6.2** | Võ Thế Đại | *(Viết phân tích)* | — | `outputs/report.md` (5 Câu Phần C) & `docs/notes.md` |
+| **WP7.1** | Lê Minh Tân *(phối hợp Nhựt Tân)* | `main.py` | `notebooks/05-final-report.ipynb` | Notebook nộp bài chạy `Restart & Run All` sạch không lỗi |
 
-| Mã WP | Phụ trách | Nơi viết code (giai đoạn làm song song) | Hàm / Tệp đầu ra bắt buộc |
-| :--- | :--- | :--- | :--- |
-| **WP1.1** | Lê Quốc Thái | `src/utils.py`, `src/contract.py`, `AGENTS.md` | Các hàm dùng chung, kiểm tra schema, bộ mock data trong `data/outputs/mock/`. |
-| **WP2.1** | Lê Minh Tân | Tạo `src/q_learning.py` (+ `tests/test_q_learning.py`) | `train_q_learning(env, config) -> dict` (trả về qua `build_train_result(...)`). |
-| **WP3.1** | Lưu Nhựt Tân | Tạo `src/sarsa.py` (+ `tests/test_sarsa.py`) | `train_sarsa(env, config) -> dict` đúng 7 bước SARSA (trả về qua `build_train_result(...)`). |
-| **WP4.1–4.2** | Nguyễn Vĩnh Phú | Tạo `src/experiments.py` | Chạy thực nghiệm và xuất log chuẩn vào `data/outputs/` theo đúng tên quy ước mục 5.3. |
-| **WP5.1–5.2** | Nguyễn Văn Khải | Tạo `src/visualize.py` | Dùng ngay dữ liệu mẫu trong `data/outputs/mock/` để viết trước hàm vẽ Learning Curve & Heatmap, xuất ảnh vào `data/figures/`. |
-| **WP7.1** | Lê Minh Tân *(phối hợp Nhựt Tân)* | `notebooks/01-exploration.ipynb` | Ghép toàn bộ module `src/` vào 01 file `.ipynb` thống nhất và chạy `Restart & Run All` (tránh nhiều người cùng sửa `.ipynb` lúc đầu gây conflict). |
+> **Chú ý cho WP2.1 & WP3.1:** Logic thuật toán viết thành hàm trong **`src/q_learning.py`** / **`src/sarsa.py`** (KHÔNG giấu hàm trong notebook). Các notebook `02-q-learning.ipynb`, `03-sarsa.ipynb` chỉ dùng để `import` hàm từ `src/` ra chạy kiểm chứng và in kết quả!
 
-### 5.2. Chuẩn đọc cấu hình & Schema `dict` trả về (cho WP2.1 & WP3.1)
+### 5.2. Chuẩn đọc cấu hình, đường dẫn & Schema `dict` trả về
 
-1. **Đọc tham số thống nhất (tránh `KeyError`):** Luôn mở đầu hàm huấn luyện bằng:
+1. **Import đường dẫn đầu ra có sẵn (không cần hardcode chuỗi đường dẫn):**
+   ```python
+   from src import LOGS_DIR, MOCK_LOGS_DIR, FIGURES_DIR, REPORT_PATH
+   ```
+2. **Đọc tham số thống nhất (tránh `KeyError`):**
    ```python
    from src import extract_train_params, build_train_result
    params = extract_train_params(config)  # Nhận được cả config YAML đầy đủ lẫn dict phẳng
    ```
-   `params` luôn có đủ khóa: `num_episodes`, `max_steps_per_episode`, `alpha`, `gamma`, `epsilon_start`, `epsilon_min`, `epsilon_decay`, `seed`.
-2. **Đóng gói kết quả trả về (tự động kiểm tra hợp lệ):**
+3. **Đóng gói kết quả trả về (tự động kiểm tra hợp lệ):**
    ```python
    return build_train_result(
        Q=Q,                    # np.ndarray shape (n_states, 4)
        rewards=rewards,        # list[float]: 0.0 hoặc 1.0 theo từng episode
-       outcomes=outcomes,      # list[str]: "win" | "hole" | "truncated" (lấy từ classify_outcome)
+       outcomes=outcomes,      # list[str]: "win" | "hole" | "truncated" (từ classify_outcome)
        epsilons=epsilons,      # list[float]: lịch sử epsilon mỗi episode
        steps=steps,            # list[int]: số bước mỗi episode
        algorithm="q_learning", # hoặc "sarsa"
@@ -95,21 +121,22 @@ pytest -v
 
 ### 5.3. Quy ước đặt tên file giữa WP4 (Vĩnh Phú) và WP5 (Văn Khải)
 
-Các file mẫu trong `data/outputs/mock/` có cấu trúc **giống hệt** file thật mà `WP4` sẽ sinh ra trong `data/outputs/`:
+Các file mẫu trong `outputs/logs/mock/` (`MOCK_LOGS_DIR`) có cấu trúc **giống hệt** file thật mà `WP4` sẽ lưu vào `outputs/logs/` (`LOGS_DIR`):
 
-| Mục đích | File Mock sẵn có (`data/outputs/mock/`) | File Thật WP4 xuất ra (`data/outputs/`) |
-| :--- | :--- | :--- |
-| So sánh Q-Learning (`is_slippery=True`) | `mock_q_learning_4x4.json` | `q_learning_4x4_slippery.json` |
-| So sánh SARSA (`is_slippery=True`) | `mock_sarsa_4x4.json` | `sarsa_4x4_slippery.json` |
-| Thử nghiệm 3 mức `epsilon_decay` | `mock_decay_0.99.json`, `0.999`, `0.9995` | `decay_0.99.json`, `decay_0.999.json`, `decay_0.9995.json` |
-| Bảng tổng hợp chỉ số đánh giá | `mock_summary.csv` | `experiment_summary.csv` |
+| Mục đích | File Mock sẵn có (`outputs/logs/mock/`) | File Thật WP4 xuất ra (`outputs/logs/`) | Biểu đồ WP5 xuất ra (`outputs/figures/`) |
+| :--- | :--- | :--- | :--- |
+| So sánh Q-Learning (`is_slippery=True`) | `mock_q_learning_4x4.json` | `q_learning_4x4_slippery.json` | `01_learning_curve_comparison.png` & `04_q_table_heatmap_policy.png` |
+| So sánh SARSA (`is_slippery=True`) | `mock_sarsa_4x4.json` | `sarsa_4x4_slippery.json` | *(chung hình `01_...` và `04_...` ở trên)* |
+| Thử nghiệm 3 mức `epsilon_decay` | `mock_decay_0.99.json`, `0.999`, `0.9995` | `decay_0.99.json`, `decay_0.999.json`, `decay_0.9995.json` | `02_epsilon_decay_comparison.png` |
+| Case lỗi & Bảng tổng hợp đánh giá | `mock_summary.csv` | `experiment_summary.csv` | `03_failure_cases_diagnostics.png` |
 
 ### 5.4. 3 quy tắc kỹ thuật bắt buộc (tránh bug sai bản chất RL)
-1. **Không reset cùng một `seed` ở mọi episode:** Chỉ truyền seed ở episode đầu tiên `s, _ = env.reset(seed=params["seed"] if ep == 0 else None)`, các episode sau gọi `env.reset()` để môi trường sinh quỹ đạo ngẫu nhiên mới.
-2. **Xử lý đúng trạng thái kết thúc (`terminated` vs `truncated`):** Khi `terminated == True` (tới đích hoặc rơi hố), mục tiêu TD **chỉ bằng `r`** (không cộng giá trị tương lai $\gamma Q(s', \cdot)$). Nếu chỉ `truncated == True` (hết giới hạn bước), vẫn giữ bootstrap bình thường.
-3. **Tách bạch 3 kết cục:** Dùng `classify_outcome(reward, terminated, truncated)` để không gộp nhầm `"truncated"` (hết bước) vào `"hole"` (rơi hố).
+1. **Không reset cùng một `seed` ở mọi episode:** Chỉ truyền seed ở episode đầu tiên `s, _ = env.reset(seed=params["seed"] if ep == 0 else None)`, các episode sau gọi `env.reset()`.
+2. **Xử lý đúng trạng thái kết thúc (`terminated` vs `truncated`):** Khi `terminated == True` (tới đích hoặc rơi hố), mục tiêu TD **chỉ bằng `r`**. Nếu chỉ `truncated == True` (hết giới hạn bước), vẫn giữ bootstrap bình thường.
+3. **Tách bạch 3 kết cục:** Dùng `classify_outcome(reward, terminated, truncated)` để không gộp nhầm `"truncated"` vào `"hole"`.
 
 ## 6. Kết quả & Ghi chú (Results & Learnings)
 
-- Ghi lại các lần chạy thử nghiệm, siêu tham số và nhận xét vào [`docs/notes.md`](docs/notes.md).
-- Hoàn thiện phần trả lời báo cáo cho 5 câu hỏi Phần C tại [`docs/report_answers.md`](docs/report_answers.md).
+- Xem kiến trúc chi tiết tại [`docs/lab2_description.md`](docs/lab2_description.md).
+- Ghi nhật ký siêu tham số & quá trình debug vào [`docs/notes.md`](docs/notes.md).
+- Hoàn thiện báo cáo trả lời 5 câu hỏi Phần C tại [`outputs/report.md`](outputs/report.md).

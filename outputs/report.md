@@ -1,6 +1,6 @@
 # Phần C — Trả lời Câu hỏi Báo cáo (Lab 2: FrozenLake)
 
-> Lưu ý: Nên gắn câu trả lời với số liệu và biểu đồ nhóm tự chạy được trong `data/figures/` để bài báo cáo thuyết phục hơn.
+> Lưu ý: Gắn câu trả lời với số liệu từ `outputs/logs/experiment_summary.csv` và biểu đồ nhóm tự chạy lưu trong `outputs/figures/` để bài báo cáo thuyết phục hơn.
 
 ---
 
