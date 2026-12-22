@@ -26,8 +26,9 @@ node_modules/
 Thumbs.db
 *.log
 
-# Large generated outputs (giữ lại .gitkeep)
-data/outputs/*.npy
-data/outputs/*.npz
-data/outputs/*.pkl
-!data/outputs/.gitkeep
+# Large generated binary outputs (giữ lại .gitkeep, JSON/CSV log và hình PNG)
+outputs/logs/*.npy
+outputs/logs/*.npz
+outputs/logs/*.pkl
+!outputs/logs/.gitkeep
+!outputs/figures/.gitkeep

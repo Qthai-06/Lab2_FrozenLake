@@ -12,6 +12,11 @@ import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "configs" / "hyperparameters.yaml"
+OUTPUTS_DIR = PROJECT_ROOT / "outputs"
+LOGS_DIR = OUTPUTS_DIR / "logs"
+MOCK_LOGS_DIR = LOGS_DIR / "mock"
+FIGURES_DIR = OUTPUTS_DIR / "figures"
+REPORT_PATH = OUTPUTS_DIR / "report.md"
 
 
 def load_config(config_path: str | Path | None = None) -> dict[str, Any]:

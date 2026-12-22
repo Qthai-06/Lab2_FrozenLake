@@ -8,38 +8,13 @@ Lệnh run: .\.venv\Scripts\python.exe -m pytest tests\test_q_learning.py -v
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
+from __future__ import annotations
 
 import numpy as np
 import pytest
 
-import src
 from src import evaluate_policy, make_env, validate_train_result
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-NOTEBOOK_PATH = PROJECT_ROOT / "notebooks" / "01-exploration.ipynb"
-QLEARNING_CELL_ID = "cell-07-qlearning-impl"
-
-
-def _load_train_q_learning():
-    """Nạp hàm train_q_learning từ cell WP2.1 của notebook.
-    - Input:
-        + (không có): đọc file notebooks/01-exploration.ipynb.
-    - Output:
-        + train_q_learning: Hàm huấn luyện Q-Learning, chữ ký train_q_learning(env, config, verbose=False, log_every=1000).
-    """
-    nb = json.loads(NOTEBOOK_PATH.read_text(encoding="utf-8"))
-    cell = next((c for c in nb["cells"] if c.get("id") == QLEARNING_CELL_ID), None)
-    if cell is None:
-        raise LookupError(f"Không tìm thấy cell {QLEARNING_CELL_ID!r} trong {NOTEBOOK_PATH.name}")
-
-    namespace = {"np": np, **{name: getattr(src, name) for name in src.__all__}}
-    exec(compile("".join(cell["source"]), f"{NOTEBOOK_PATH.name}::{QLEARNING_CELL_ID}", "exec"), namespace)
-    return namespace["train_q_learning"]
-
-
-train_q_learning = _load_train_q_learning()
+from src.q_learning import train_q_learning
 
 FAST_CONFIG = {
     "num_episodes": 3000,
