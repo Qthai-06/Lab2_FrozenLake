@@ -1,12 +1,5 @@
 """Unit test nhanh cho WP2.1 — Q-Learning (Lê Minh Tân).
-
-Hàm train_q_learning hiện được viết trong notebooks/01-exploration.ipynb
-(cell id "cell-07-qlearning-impl"), nên test sẽ đọc đúng cell đó và thực thi
-trong một namespace có sẵn các hàm dùng chung của gói src.
-Lệnh run: .\.venv\Scripts\python.exe -m pytest tests\test_q_learning.py -v
 """
-
-from __future__ import annotations
 
 from __future__ import annotations
 
