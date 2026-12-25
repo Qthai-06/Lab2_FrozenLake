@@ -1,0 +1,9 @@
+experiment_name,algorithm,map_name,is_slippery,alpha,gamma,epsilon_min,epsilon_decay,episodes,win_rate,hole_rate,timeout_rate,avg_steps,is_mock,log_file,note
+q_learning_4x4_slippery,q_learning,4x4,True,0.1,0.99,0.01,0.9995,10000,0.724,0.165,0.111,44.03,False,q_learning_4x4_slippery.json,"WP4.1 baseline Q-Learning (4x4, is_slippery=True)"
+sarsa_4x4_slippery,sarsa,4x4,True,0.1,0.99,0.01,0.9995,10000,0.744,0.16,0.096,43.98,False,sarsa_4x4_slippery.json,"WP4.1 baseline SARSA (4x4, is_slippery=True)"
+decay_0.99,q_learning,4x4,True,0.1,0.99,0.01,0.99,10000,0.718,0.227,0.055,39.98,False,decay_0.99.json,WP4.2 thu nghiem epsilon_decay=0.99 (Cau 3)
+decay_0.999,q_learning,4x4,True,0.1,0.99,0.01,0.999,10000,0.744,0.16,0.096,43.98,False,decay_0.999.json,WP4.2 thu nghiem epsilon_decay=0.999 (Cau 3)
+decay_0.9995,q_learning,4x4,True,0.1,0.99,0.01,0.9995,10000,0.724,0.165,0.111,44.03,False,decay_0.9995.json,WP4.2 thu nghiem epsilon_decay=0.9995 (Cau 3)
+failure_high_alpha,q_learning,4x4,True,0.9,0.99,0.01,0.9995,10000,0.724,0.165,0.111,44.03,False,failure_high_alpha.json,WP4.2 case loi: alpha=0.9 qua lon gay dao dong Q-value (Cau 5)
+failure_low_episodes,q_learning,4x4,True,0.1,0.99,0.01,0.9995,500,0.077,0.923,0.0,12.98,False,failure_low_episodes.json,"WP4.2 case loi: num_episodes=500 qua it, reward thua chua hoi tu (Cau 5)"
+failure_high_epsilon,q_learning,4x4,True,0.1,0.99,0.5,0.9995,10000,0.724,0.165,0.111,44.03,False,failure_high_epsilon.json,"WP4.2 case loi: epsilon_min=0.5 qua lon, hanh dong ngau nhien nhieu (Cau 3 & 5)"
