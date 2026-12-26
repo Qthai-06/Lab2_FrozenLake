@@ -51,8 +51,8 @@ def plot_learning_curve_comparison(
     q_ma = moving_average(q_rewards, window=w)
     sarsa_ma = moving_average(sarsa_rewards, window=w)
 
-    x_q = np.arange(w - 1, w - 1 + len(q_ma))
-    x_s = np.arange(w - 1, w - 1 + len(sarsa_ma))
+    x_q = np.arange(1, len(q_ma) + 1)
+    x_s = np.arange(1, len(sarsa_ma) + 1)
 
     fig, ax = plt.subplots(figsize=(10, 5.5), dpi=150)
     ax.plot(x_q, q_ma, label=f"Q-Learning (MA{w})", color="#1f77b4", linewidth=2.0)
@@ -63,16 +63,16 @@ def plot_learning_curve_comparison(
     ax.text(
         0.02,
         0.95,
-        f"Train Win Rate (1000 ep cuối):\n• Q-Learning: {q_tail:.3f}\n• SARSA: {s_tail:.3f}",
+        f"Tỷ lệ thắng lúc train (1000 ep cuối):\n• Q-Learning: {q_tail:.3f}\n• SARSA: {s_tail:.3f}",
         transform=ax.transAxes,
         verticalalignment="top",
         fontsize=9.5,
         bbox={"boxstyle": "round,pad=0.4", "facecolor": "white", "alpha": 0.88, "edgecolor": "#cccccc"},
     )
 
-    ax.set_title("Learning Curve Comparison: Q-Learning vs SARSA (FrozenLake 4x4, is_slippery=True)", fontsize=12, fontweight="bold")
+    ax.set_title("So sánh Learning Curve: Q-Learning vs SARSA (FrozenLake 4x4, is_slippery=True)", fontsize=12, fontweight="bold")
     ax.set_xlabel("Episode", fontsize=11)
-    ax.set_ylabel(f"Success Rate (Moving Average, window={w})", fontsize=11)
+    ax.set_ylabel(f"Tỷ lệ thắng (Moving Average, window={w})", fontsize=11)
     ax.set_ylim(0.0, 1.0)
     ax.grid(True, linestyle="--", alpha=0.45)
     ax.legend(loc="lower right", frameon=True)
@@ -101,17 +101,17 @@ def plot_epsilon_decay_comparison(
         _, rewards, epsilons = _extract_series(data)
         w = min(window, max(1, len(rewards) // 10))
         ma = moving_average(rewards, window=w)
-        x_ma = np.arange(w - 1, w - 1 + len(ma))
+        x_ma = np.arange(1, len(ma) + 1)
         color = colors.get(label, None)
 
         axes[0].plot(x_ma, ma, label=f"decay = {label} (MA{w})", color=color, linewidth=2.0)
 
         if len(epsilons) > 0:
-            axes[1].plot(np.arange(len(epsilons)), epsilons, label=f"decay = {label}", color=color, linewidth=2.0)
+            axes[1].plot(np.arange(1, len(epsilons) + 1), epsilons, label=f"decay = {label}", color=color, linewidth=2.0)
 
-    axes[0].set_title("Learning Curve theo Epsilon Decay", fontsize=11.5, fontweight="bold")
+    axes[0].set_title("Learning Curve theo mức Epsilon Decay", fontsize=11.5, fontweight="bold")
     axes[0].set_xlabel("Episode", fontsize=10.5)
-    axes[0].set_ylabel("Success Rate (Moving Average)", fontsize=10.5)
+    axes[0].set_ylabel("Tỷ lệ thắng (Moving Average)", fontsize=10.5)
     axes[0].set_ylim(0.0, 1.0)
     axes[0].grid(True, linestyle="--", alpha=0.45)
     axes[0].legend(loc="best", frameon=True)
@@ -151,7 +151,7 @@ def plot_failure_cases_diagnostics(
         _, rewards, _ = _extract_series(data)
         w = min(window, max(1, len(rewards) // 5))
         ma = moving_average(rewards, window=w)
-        x_ma = np.arange(w - 1, w - 1 + len(ma))
+        x_ma = np.arange(1, len(ma) + 1)
         color = palette[idx % len(palette)]
 
         linestyle = "-" if idx == 0 else "--"
@@ -163,16 +163,16 @@ def plot_failure_cases_diagnostics(
         ma_stds.append(float(np.std(tail_ma)))
         case_names.append(name.replace(" ", "\n"))
 
-    axes[0].set_title(f"Training Learning Curve (MA{window}): Baseline vs Failure Cases", fontsize=11.5, fontweight="bold")
+    axes[0].set_title(f"Learning Curve lúc Train (MA{window}): Baseline vs Các case lỗi", fontsize=11.5, fontweight="bold")
     axes[0].set_xlabel("Episode", fontsize=10.5)
-    axes[0].set_ylabel("Success Rate (Moving Average)", fontsize=10.5)
+    axes[0].set_ylabel("Tỷ lệ thắng (Moving Average)", fontsize=10.5)
     axes[0].set_ylim(0.0, 1.0)
     axes[0].grid(True, linestyle="--", alpha=0.45)
     axes[0].legend(loc="upper right", fontsize=8.8, frameon=True)
 
     x_pos = np.arange(len(case_names))
     bar_width = 0.38
-    bars1 = axes[1].bar(x_pos - bar_width / 2, last1000_win_rates, width=bar_width, label="Train Last-1000 Win Rate", color="#2ca02c")
+    bars1 = axes[1].bar(x_pos - bar_width / 2, last1000_win_rates, width=bar_width, label="Tỷ lệ thắng 1000 ep cuối", color="#2ca02c")
     bars2 = axes[1].bar(x_pos + bar_width / 2, ma_stds, width=bar_width, label="Độ dao động std(MA100)", color="#ff7f0e")
 
     for bar in bars1:
@@ -182,14 +182,14 @@ def plot_failure_cases_diagnostics(
         h = bar.get_height()
         axes[1].text(bar.get_x() + bar.get_width() / 2, h + 0.015, f"{h:.4f}", ha="center", va="bottom", fontsize=8.5)
 
-    axes[1].set_title("Chỉ số chẩn đoán trong lúc Train (Win Rate cuối & Độ dao động)", fontsize=11.5, fontweight="bold")
+    axes[1].set_title("Chỉ số chẩn đoán lúc Train (Tỷ lệ thắng cuối & Độ dao động)", fontsize=11.5, fontweight="bold")
     axes[1].set_xticks(x_pos)
     axes[1].set_xticklabels(case_names, fontsize=9)
     axes[1].set_ylim(0.0, 1.05)
     axes[1].grid(True, axis="y", linestyle="--", alpha=0.45)
     axes[1].legend(loc="upper right", frameon=True)
 
-    fig.suptitle("Chẩn đoán các trường hợp lỗi siêu tham số (Failure Cases Diagnostics)", fontsize=13, fontweight="bold", y=1.02)
+    fig.suptitle("Chẩn đoán các trường hợp lỗi siêu tham số (Failure Cases)", fontsize=13, fontweight="bold", y=1.02)
     save_path.parent.mkdir(parents=True, exist_ok=True)
     fig.tight_layout()
     fig.savefig(save_path, dpi=150, bbox_inches="tight")
@@ -247,13 +247,13 @@ def plot_q_table_heatmap_policy(
     fig, axes = plt.subplots(1, 2, figsize=(11.5, 5.2), dpi=150)
     desc = FROZENLAKE_4X4_DESC if q_table.shape[0] == 16 else None
 
-    im1 = _draw_single_q_heatmap(axes[0], q_table, "Q-Learning: max Q(s,a) & Policy", grid_desc=desc)
-    _draw_single_q_heatmap(axes[1], sarsa_table, "SARSA: max Q(s,a) & Policy", grid_desc=desc)
+    im1 = _draw_single_q_heatmap(axes[0], q_table, "Q-Learning: max Q(s,a) & Chính sách tối ưu", grid_desc=desc)
+    _draw_single_q_heatmap(axes[1], sarsa_table, "SARSA: max Q(s,a) & Chính sách tối ưu", grid_desc=desc)
 
     cbar = fig.colorbar(im1, ax=axes.ravel().tolist(), shrink=0.86, pad=0.03)
     cbar.set_label("max Q(s, a)", fontsize=10.5)
 
-    fig.suptitle("Q-Table Heatmap & Optimal Policy Comparison (FrozenLake 4x4, is_slippery=True)", fontsize=12.5, fontweight="bold", y=1.02)
+    fig.suptitle("So sánh Heatmap Q-Table & Chính sách tối ưu (FrozenLake 4x4, is_slippery=True)", fontsize=12.5, fontweight="bold", y=0.98)
     save_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(save_path, dpi=150, bbox_inches="tight")
     plt.close(fig)
