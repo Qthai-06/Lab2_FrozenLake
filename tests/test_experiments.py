@@ -91,4 +91,6 @@ def test_run_all_experiments_outputs_valid_logs_and_summary(tmp_path: Path) -> N
             + float(row["timeout_rate"])
         )
         assert total_rate == pytest.approx(1.0, abs=1e-3)
+        assert 0.0 <= float(row["train_last1000_win_rate"]) <= 1.0
+        assert float(row["train_ma100_std"]) >= 0.0
         assert row["is_mock"] == "False"

@@ -8,11 +8,20 @@ import copy
 from pathlib import Path
 from typing import Any, Mapping
 
-from src import (LOGS_DIR, evaluate_policy, extract_train_params, load_config, make_env, save_summary_csv, save_train_result_json,)
+import numpy as np
+
+from src import (LOGS_DIR, evaluate_policy, extract_train_params, load_config, make_env, moving_average, save_summary_csv, save_train_result_json,)
 from src.q_learning import train_q_learning
 from src.sarsa import train_sarsa
 
-def _run_single_experiment(*, experiment_name: str, algorithm: str,map_name: str, is_slippery: bool, train_params: Mapping[str, Any], eval_episodes: int, output_filename: str, logs_dir: Path, note: str = "", verbose: bool = False,) -> dict[str, Any]:
+
+def _run_single_experiment(
+    *, experiment_name: str, 
+    algorithm: str, map_name: str,
+    is_slippery: bool, train_params: Mapping[str, Any], 
+    eval_episodes: int, output_filename: str,
+    logs_dir: Path, note: str = "", verbose: bool = False,) -> dict[str, Any]:
+    
     """Chạy huấn luyện 1 cấu hình, đánh giá tách bạch 3 kết cục và lưu log JSON."""
     seed = train_params.get("seed", 42)
     max_steps = int(train_params.get("max_steps_per_episode", 100))
@@ -38,17 +47,22 @@ def _run_single_experiment(*, experiment_name: str, algorithm: str,map_name: str
         )
 
         # Đánh giá chính sách tham lam (epsilon = 0) tách bạch 3 kết cục: win / hole / truncated
-        eval_metrics = evaluate_policy(env, result["Q"], num_episodes=eval_episodes,seed=seed, )
+        eval_metrics = evaluate_policy(env, result["Q"], num_episodes=eval_episodes, seed=seed,)
     finally:
         env.close()
+
+    rewards = result["rewards"]
+    train_last1000_win_rate = float(np.mean(rewards[-1000:])) if rewards else 0.0
+    train_ma100_std = float(np.std(moving_average(rewards, window=100))) if rewards else 0.0
 
     json_path = save_train_result_json(result, logs_dir / output_filename)
     if verbose:
         print(
-            f"[DONE] {experiment_name:<28} | win={eval_metrics['win_rate']:.3f} "
+            f"[DONE] {experiment_name:<28} | eval_win={eval_metrics['win_rate']:.3f} "
+            f"| train_last1000={train_last1000_win_rate:.3f} "
+            f"| ma100_std={train_ma100_std:.4f} "
             f"| hole={eval_metrics['hole_rate']:.3f} "
-            f"| timeout={eval_metrics['timeout_rate']:.3f} "
-            f"| avg_steps={eval_metrics['avg_steps']:.2f} -> {json_path.name}"
+            f"| timeout={eval_metrics['timeout_rate']:.3f} -> {json_path.name}"
         )
 
     return {
@@ -65,6 +79,8 @@ def _run_single_experiment(*, experiment_name: str, algorithm: str,map_name: str
         "hole_rate": round(float(eval_metrics["hole_rate"]), 4),
         "timeout_rate": round(float(eval_metrics["timeout_rate"]), 4),
         "avg_steps": round(float(eval_metrics["avg_steps"]), 2),
+        "train_last1000_win_rate": round(train_last1000_win_rate, 4),
+        "train_ma100_std": round(train_ma100_std, 4),
         "is_mock": False,
         "log_file": output_filename,
         "note": note,
@@ -233,7 +249,7 @@ def run_wp42_decay_and_failures(config: Mapping[str, Any], logs_dir: Path = LOGS
     return summary_rows
 
 
-def run_all_experiments(config_path: str | Path | None = None, logs_dir: Path = LOGS_DIR, include_8x8: bool = False,verbose: bool = True,) -> list[dict[str, Any]]: 
+def run_all_experiments(config_path: str | Path | None = None, logs_dir: Path = LOGS_DIR, include_8x8: bool = False, verbose: bool = True,) -> list[dict[str, Any]]:
     """Chạy toàn bộ thực nghiệm WP4.1 & WP4.2 và xuất bảng tổng hợp experiment_summary.csv."""
     config = load_config(config_path)
     logs_dir = Path(logs_dir)
