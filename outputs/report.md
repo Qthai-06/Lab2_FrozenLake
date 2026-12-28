@@ -1,71 +1,88 @@
 # Phần C — Trả lời Câu hỏi Báo cáo (Lab 2: FrozenLake)
 
-> Lưu ý: Gắn câu trả lời với số liệu từ `outputs/logs/experiment_summary.csv` và biểu đồ nhóm tự chạy lưu trong `outputs/figures/` để bài báo cáo thuyết phục hơn.
+**Thiết lập chung:** FrozenLake 4×4, is_slippery=True, α = 0,1, γ = 0,99, ε_min = 0,01, epsilon_decay = 0,9995, 10.000 episode train, đánh giá 1.000 episode với ε = 0, seed = 42. Các thí nghiệm khác chỉ thay đổi tham số được nêu.
 
 ---
 
 ## Câu 1
-**Đề bài:**
-- Trình bày nguyên lý hoạt động của thuật toán Q-learning.
-- Vì sao Q-learning được gọi là phương pháp *off-policy*?
+Bảng Q dùng để đánh giá và chọn hướng giải quyết tốt nhất. Ở mỗi bước, agent chọn hướng đi, nhận phần thưởng và ô mới, rồi cập nhật bảng Q:
 
-**Gợi ý trọng tâm cần nêu:**
-- Công thức cập nhật $Q(s, a)$ theo TD target sử dụng $\max_{a'} Q(s', a')$.
-- Phân biệt *behavior policy* (chính sách đi thu thập dữ liệu: $\varepsilon$-greedy) và *target policy* (chính sách tối ưu giả định khi cập nhật: greedy).
+Q(s,a) ← Q(s,a) + α[r + γ·max Q(s',a') − Q(s,a)]
 
-<!-- TODO: Viết câu trả lời hoàn chỉnh sau khi thực nghiệm -->
+Trong đó s là ô đang đứng, a là hướng đi, r là phần thưởng, s' là ô mới, α là tốc độ học, γ là hệ số chiết khấu. Nếu s' là hố hoặc đích thì mục tiêu chỉ còn r. Nếu episode dừng vì hết số bước thì vẫn giữ phần γ·max Q(s',a').
+
+Khi cập nhật, agent tính theo greedy, tức là lấy điểm cao nhất ở ô mới. Còn lúc đi, agent thường chọn hướng điểm cao nhất, thỉnh thoảng chọn ngẫu nhiên (ε-greedy). Vì lúc đi và lúc cập nhật khác nhau nên Q-learning là off-policy.
+
+Với ε_min = 0,5, tỉ lệ thắng 1000 episode train cuối chỉ đạt 6,9%, nhưng khi đánh giá (ε = 0) đạt 72,4%. Dù lúc train đi rất ngẫu nhiên, Q-learning vẫn học được cách đi tốt.
 
 ---
 
 ## Câu 2
-**Đề bài:**
-- So sánh công thức cập nhật Q-value của Q-learning và SARSA.
-- Sự khác biệt này ảnh hưởng như thế nào đến chiến lược học của agent?
+- Q-learning: mục tiêu là r + γ·max Q(s',a'), tính theo hướng tốt nhất ở ô mới.
+- SARSA: mục tiêu là r + γ·Q(s',a'), trong đó a' là hướng agent thực sự sẽ đi theo ε-greedy.
 
-**Gợi ý trọng tâm cần nêu:**
-- Đặt 2 công thức cạnh nhau, chỉ rõ điểm khác ở thành phần tương lai: $\max_{a'} Q(s', a')$ vs $Q(s', a')$.
-- Phân tích xu hướng chiến lược: Q-learning lạc quan (ưu tiên đường ngắn/tối ưu giả định) vs SARSA thận trọng (học theo hành động thực tế có tính đến cả bước khám phá).
+Vì vậy Q-learning học giá trị của cách đi tốt nhất, còn SARSA học giá trị của cách đang đi, gồm cả những bước ngẫu nhiên. Do đó về lý thuyết Q-learning "lạc quan" hơn, còn SARSA thận trọng hơn. Với Q-table học được, chính sách của hai thuật toán chỉ khác nhau ở một ô (xem Hình 04 ở Câu 4).
 
-<!-- TODO: Viết câu trả lời hoàn chỉnh sau khi thực nghiệm -->
+| Thuật toán | Thắng khi train (1000 ep cuối) | Thắng khi đánh giá (ε = 0) | Rơi hố khi đánh giá |
+|---|---|---|---|
+| Q-learning | 70,1% | 72,4% | 16,5% |
+| SARSA | 71,3% | 74,4% | 16,0% |
+
+Trên Hình 01, hai đường học bám sát nhau và cùng tăng dần. SARSA nhỉnh hơn một chút nhưng chênh lệch nhỏ và mới chạy một seed, nên chưa đủ để kết luận thuật toán nào tốt hơn.
+
+![Hình 01](figures/01_learning_curve_comparison.png)
+
+*Hình 01. Tỉ lệ thắng lúc train (trung bình trượt 200 episode). Số trên hình là tỉ lệ thắng lúc train, khác với tỉ lệ đánh giá ε = 0 trong experiment_summary.csv.*
 
 ---
 
 ## Câu 3
-**Đề bài:**
-- Giải thích vai trò của chính sách $\varepsilon$-greedy trong hai thuật toán.
-- Điều gì xảy ra nếu:
-  - $\varepsilon$ quá lớn?
-  - $\varepsilon$ quá nhỏ?
+Cả Q-learning và SARSA đều dùng ε-greedy để chọn hướng đi. Riêng SARSA còn dùng nó để chọn a' trong công thức cập nhật. ε-greedy giúp cân bằng giữa khám phá (đi ngẫu nhiên với xác suất ε) và khai thác (chọn hướng điểm cao nhất).
 
-**Gợi ý trọng tâm cần nêu:**
-- Vai trò cân bằng *Exploration* (khám phá) và *Exploitation* (khai thác).
-- Trường hợp $\varepsilon$ quá lớn (đi ngẫu nhiên nhiều, đồ thị dao động mạnh, khó ổn định) và $\varepsilon$ quá nhỏ (khai thác sớm khi chưa kịp tìm thấy `GOAL` hoặc kẹt ở đường đi kém).
-- Dẫn chứng từ thực nghiệm thay đổi `epsilon decay` ở Bài 2.
+- **ε quá lớn:** agent đi ngẫu nhiên nhiều. Với ε_min = 0,5, tỉ lệ thắng lúc train chỉ 6,9% và đường học gần như đi ngang (Hình 03).
+- **ε quá nhỏ:** về lý thuyết agent ít khám phá, dễ lặp lại đường cũ và có thể không tìm được đích. Nhóm chưa chạy riêng thí nghiệm cho trường hợp này.
 
-<!-- TODO: Viết câu trả lời hoàn chỉnh sau khi thực nghiệm -->
+| epsilon_decay | Thắng khi train | Thắng khi đánh giá | Rơi hố khi đánh giá |
+|---|---|---|---|
+| 0,99 | 64,8% | 71,8% | 22,7% |
+| 0,999 | 69,0% | 74,4% | 16,0% |
+| 0,9995 | 70,1% | 72,4% | 16,5% |
+
+Hình 02 cho thấy decay 0,99 làm ε giảm rất nhanh nên tỉ lệ thắng tăng sớm nhất. Decay 0,9995 khám phá lâu nên tăng chậm hơn. Cuối quá trình train, ba đường tiến gần nhau, nhưng decay 0,99 rơi hố nhiều hơn khi đánh giá. Theo tỉ lệ đánh giá, 0,999 cho kết quả tốt nhất (thắng 74,4%, rơi hố 16,0%), dù chênh lệch với 0,9995 không lớn.
+
+![Hình 02](figures/02_epsilon_decay_comparison.png)
 
 ---
 
 ## Câu 4
-**Đề bài:**
-- Trong môi trường có tính rủi ro cao (ví dụ nhiều trạng thái "nguy hiểm" dễ làm mất thưởng), thuật toán Q-learning hay SARSA sẽ học an toàn hơn? Vì sao?
+Về lý thuyết, SARSA thận trọng hơn khi còn khám phá, vì nó tính cả khả năng bước ngẫu nhiên xuống hố. Q-learning giả định bước sau luôn chọn hướng tốt nhất.
 
-**Gợi ý trọng tâm cần nêu:**
-- Khẳng định SARSA học an toàn hơn.
-- Giải thích cơ chế: trong quá trình huấn luyện vẫn còn khám phá ($\varepsilon > 0$) và trơn trượt (`is_slippery=True`), SARSA cập nhật trực tiếp giá trị $Q$ dựa trên hành động thực tế nên tự động hạ giá trị ở các ô sát mép hố và chọn đường vòng an toàn hơn.
+Với is_slippery=True, tỉ lệ rơi hố của SARSA là 16,0% và của Q-learning là 16,5%. Chênh lệch này quá nhỏ, nên thí nghiệm của nhóm chưa cho thấy SARSA an toàn hơn rõ rệt.
 
-<!-- TODO: Viết câu trả lời hoàn chỉnh sau khi thực nghiệm -->
+Một lý do có thể là ε_min = 0,01 rất nhỏ, nên về cuối quá trình train hai thuật toán cập nhật gần giống nhau. Ở ô (1,2), giá trị của SARSA (0,33) thấp hơn Q-learning (0,40), phù hợp với xu hướng thận trọng hơn.
+
+Heatmap (Hình 04) cho thấy hai chính sách gần giống nhau:
+
+- Cả hai đều học cách né hố. Ví dụ ở ô (0,1) và (0,3), agent chọn đi lên (đụng tường) nên không thể trượt xuống hố bên dưới.
+- Hai chính sách chỉ khác ở ô (1,2): Q-learning chọn trái, SARSA chọn phải. Ô này có hố ở cả hai bên, nên chọn trái hay phải đều có khoảng 1/3 khả năng rơi hố (do trượt băng).
+
+Ở trường hợp lỗi ε_min = 0,5, Q-learning thắng rất ít lúc train (6,9%) dù chính sách greedy vẫn tốt. Nhóm chưa chạy SARSA với cùng thiết lập nên chưa so sánh được.
+
+![Hình 04](figures/04_q_table_heatmap_policy.png)
 
 ---
 
 ## Câu 5
-**Đề bài:**
-- Sau khi huấn luyện, nếu đồ thị tổng reward theo episode:
-  - Dao động mạnh
-  - Không tăng theo thời gian
-- Hãy nêu ba nguyên nhân có thể và cách khắc phục.
+| Nguyên nhân | Dẫn chứng | Cách khắc phục |
+|---|---|---|
+| α quá lớn (0,9) | Thắng 41,5%, độ dao động trong 1000 episode cuối là 0,096 so với 0,057 của baseline (Hình 03) | Giảm α, ví dụ 0,1 |
+| ε quá lớn (ε_min = 0,5) | Thắng 6,9%, đường học đi ngang | Giảm ε_min, ví dụ 0,01, và giảm ε dần |
+| Quá ít episode (500) | Thắng khi train 1,2%; khi đánh giá thắng 7,7%, rơi hố 92,3% | Tăng số episode, ví dụ 10000 |
 
-**Gợi ý trọng tâm cần nêu:**
-- Trình bày đủ 3 nguyên nhân rõ ràng kèm giải pháp cụ thể cho từng nguyên nhân (ví dụ: thiết lập $\varepsilon$ / epsilon decay chưa hợp lý; learning rate $\alpha$ quá lớn hoặc quá nhỏ; số episode huấn luyện chưa đủ cho môi trường reward thưa/bản đồ lớn/trơn trượt).
+Về lý thuyết, α quá nhỏ cũng khiến đường reward tăng rất chậm (nhóm chưa chạy thí nghiệm này), khi đó nên tăng α hoặc tăng số episode.
 
-<!-- TODO: Viết câu trả lời hoàn chỉnh sau khi thực nghiệm -->
+Ngoài ra, FrozenLake có phần thưởng thưa (chỉ được 1 điểm khi tới đích), nên ít episode thì agent hiếm khi nhận được tín hiệu để học.
+
+Cần theo dõi cả tỉ lệ thắng lúc train và lúc đánh giá. Với α = 0,9 và ε_min = 0,5, tỉ lệ đánh giá vẫn là 72,4%, nên chỉ nhìn số này sẽ không phát hiện được lỗi.
+
+![Hình 03](figures/03_failure_cases_diagnostics.png)
