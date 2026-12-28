@@ -84,8 +84,7 @@ Lab2_FrozenLake/
 └── docs/
     ├── assets/                              # Sơ đồ kiến trúc hệ thống & luồng dữ liệu (PNG)
     ├── Lab2.pdf                             # Đề bài thực hành gốc Chương 2
-    ├── lab2_description.md                  # Đặc tả kiến trúc hệ thống & ma trận thực nghiệm
-    └── notes.md                             # Nhật ký thực nghiệm siêu tham số & ghi chú kỹ thuật
+    └── lab2_description.md                  # Đặc tả kiến trúc hệ thống & ma trận thực nghiệm
 ```
 
 ---
@@ -132,4 +131,4 @@ python main.py
 - **Bảng tổng hợp số liệu thực nghiệm:** [`outputs/logs/experiment_summary.csv`](outputs/logs/experiment_summary.csv)
 - **Thư mục 4 biểu đồ trực quan (PNG):** [`outputs/figures/`](outputs/figures/)
 - **Báo cáo 5 câu hỏi Phần C:** [`outputs/report.md`](outputs/report.md)
-- **Đặc tả kiến trúc & Nhật ký thực nghiệm:** [`docs/lab2_description.md`](docs/lab2_description.md) | [`docs/notes.md`](docs/notes.md)
+- **Đặc tả kiến trúc hệ thống:** [`docs/lab2_description.md`](docs/lab2_description.md)

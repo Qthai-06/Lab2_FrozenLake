@@ -52,7 +52,7 @@ Hệ thống Lab 2 triển khai trọn vẹn chuỗi xử lý tái lập đượ
 | :--- | :--- | :--- |
 | **Log thực nghiệm chuẩn Schema** | `outputs/logs/` (`LOGS_DIR`) | 8 tệp JSON (`q_learning_4x4_slippery.json`, `sarsa_4x4_slippery.json`, `decay_0.99.json`, `decay_0.999.json`, `decay_0.9995.json`, `failure_high_alpha.json`, `failure_low_episodes.json`, `failure_high_epsilon.json`) và bảng tổng hợp `experiment_summary.csv` (`win_rate`, `hole_rate`, `timeout_rate`, `avg_steps`). |
 | **Biểu đồ trực quan (PNG)** | `outputs/figures/` (`FIGURES_DIR`) | 4 biểu đồ chuẩn học thuật (`dpi=150`): `01_learning_curve_comparison.png`, `02_epsilon_decay_comparison.png`, `03_failure_cases_diagnostics.png`, `04_q_table_heatmap_policy.png`. |
-| **Báo cáo tổng hợp Phần C** | `outputs/report.md` (`REPORT_PATH`) | Bản biện luận học thuật đầy đủ **5 câu hỏi Phần C** dẫn chứng số liệu từ `outputs/logs/experiment_summary.csv` và biểu đồ từ `outputs/figures/`. *(Nhật ký chạy thử nghiệm lưu tại `docs/notes.md`.)* |
+| **Báo cáo tổng hợp Phần C** | `outputs/report.md` (`REPORT_PATH`) | Bản biện luận học thuật đầy đủ **5 câu hỏi Phần C** dẫn chứng số liệu từ `outputs/logs/experiment_summary.csv` và biểu đồ từ `outputs/figures/`. |
 | **Notebook tích hợp & Pipeline** | `notebooks/05-final-report.ipynb` & `main.py` | 01 notebook tổng hợp chạy `Restart & Run All` sạch trên cả VS Code local lẫn Google Colab cùng entry point `python main.py` tái lập trọn bộ đầu ra. |
 
 > **Thiết kế Contract-First & Single Output Root:**
@@ -78,7 +78,7 @@ Hệ thống Lab 2 triển khai trọn vẹn chuỗi xử lý tái lập đượ
 | **SARSA (*On-policy*)** | Bài 2 | `train_sarsa(env, config)` trong `src/sarsa.py` cài đúng 7 bước SARSA; đạt **`win_rate == 1.0`** khi không trơn; tách bạch `truncated` khỏi `hole`; pass `tests/test_sarsa.py` (`4/4`). |
 | **Thực nghiệm & Đối chiếu** | Bài 2 & Câu 3, 5 | `src/experiments.py` xuất đủ 8 file JSON + `experiment_summary.csv` vào `outputs/logs/`; bất biến `win_rate + hole_rate + timeout_rate == 1.0` đúng trên mọi dòng; pass `tests/test_experiments.py`. |
 | **Trực quan hóa** | Bài 1–2 & Câu 3, 4, 5 | `src/visualize.py` xuất đủ 4 ảnh PNG (`dpi=150`) vào `outputs/figures/` với trục X khớp `1..N`, trục Y cố định `[0, 1]` và Heatmap `ACTION_ARROWS` không vẽ mũi tên ở ô `H`/`G`; pass `tests/test_visualize.py` (`2/2`). |
-| **Biện luận lý thuyết** | Phần C (5 câu hỏi) | `outputs/report.md` trả lời đầy đủ 5 câu hỏi kèm dẫn chứng số liệu từ `experiment_summary.csv` và hình ảnh từ `outputs/figures/`; nhật ký siêu tham số cập nhật đầy đủ trong `docs/notes.md`. |
+| **Biện luận lý thuyết** | Phần C (5 câu hỏi) | `outputs/report.md` trả lời đầy đủ 5 câu hỏi kèm dẫn chứng số liệu từ `experiment_summary.csv` và hình ảnh từ `outputs/figures/`. |
 | **Tích hợp & Kiểm định cuối** | Toàn bài Lab 2 | Toàn bộ bộ kiểm thử `pytest -v` pass **`22/22`**; `python main.py` và `notebooks/05-final-report.ipynb` (`Restart & Run All`) chạy sạch không lỗi; số liệu nhất quán giữa Code, Báo cáo và Slide. |
 
 ---
@@ -103,13 +103,13 @@ Hệ thống được thiết kế theo **kiến trúc phân lớp 6 tầng hư�
 | `src/visualize.py` | Visualization | `generate_all_figures()` vẽ Learning Curve (MA200), Epsilon Decay 2 panel, Failure Cases (MA100 + cột `std`) và Q-Table Heatmap. | `outputs/figures/01_...png` → `04_...png` |
 | `main.py` | Orchestrator | Entry point hỗ trợ `--smoke-test` và chạy trọn bộ pipeline thực nghiệm $\rightarrow$ trực quan hóa. | Tự động tái tạo `outputs/logs/` & `outputs/figures/` |
 | `tests/test_*.py` | Verification | 5 bộ kiểm thử (`test_utils`, `test_q_learning`, `test_sarsa`, `test_experiments`, `test_visualize`). | `22/22` unit & integration tests PASSED |
-| `outputs/report.md` & `docs/notes.md` | Reporting | Biện luận học thuật 5 câu hỏi Phần C gắn dẫn chứng số liệu/biểu đồ và nhật ký thực nghiệm. | Báo cáo hoàn chỉnh & tài liệu tham chiếu |
+| `outputs/report.md` | Reporting | Biện luận học thuật 5 câu hỏi Phần C gắn dẫn chứng số liệu và biểu đồ. | Báo cáo hoàn chỉnh Phần C |
 
 ### 2.3. Experiment Design Matrix (Ma trận Thí nghiệm RL)
 
 | Kịch bản | Mục tiêu kiểm chứng | Cấu hình chính (`configs/hyperparameters.yaml`) | Tệp đầu ra tại `outputs/` |
 | :--- | :--- | :--- | :--- |
-| **E1. Deterministic Sanity Check** | Xác minh công thức cập nhật & lịch giảm $\varepsilon$ không có lỗi trước khi chạy stochastic. | `map="4x4"`, `is_slippery=False`, `episodes=2000–3000`, $\alpha=0.1$, $\gamma=0.99$. | Kiểm chứng `win_rate == 1.0`, `avg_steps == 6.0` trong `pytest` & `docs/notes.md`. |
+| **E1. Deterministic Sanity Check** | Xác minh công thức cập nhật & lịch giảm $\varepsilon$ không có lỗi trước khi chạy stochastic. | `map="4x4"`, `is_slippery=False`, `episodes=2000–3000`, $\alpha=0.1$, $\gamma=0.99$. | Kiểm chứng `win_rate == 1.0`, `avg_steps == 6.0` trong `pytest` & notebook `02/03`. |
 | **E2. Q-Learning vs. SARSA (Core)** | Đối chiếu tốc độ hội tụ, tỷ lệ thắng, tỷ lệ rơi hố và độ an toàn chính sách. | `map="4x4"` *(hỗ trợ mở rộng `8x8`)*, `is_slippery=True`, `episodes=10000`, $\alpha=0.1$, $\gamma=0.99$, `ε_decay=0.9995`. | `logs/q_learning_4x4_slippery.json`, `logs/sarsa_4x4_slippery.json`, `figures/01_learning_curve_comparison.png`, `figures/04_q_table_heatmap_policy.png`. |
 | **E3. Epsilon Decay Sensitivity** | Phân tích đánh đổi *Exploration vs. Exploitation* cho Bài 2 & Câu 3. | `is_slippery=True`, so sánh 3 mức `epsilon_decay ∈ {0.99, 0.999, 0.9995}` (nhanh / vừa / chậm). | `logs/decay_0.99.json`, `decay_0.999.json`, `decay_0.9995.json`, `figures/02_epsilon_decay_comparison.png`. |
 | **E4. Failure Case Diagnostics** | Chẩn đoán trực quan 3 nguyên nhân đồ thị dao động mạnh / không tăng cho Câu 5. | **Case 1 (`failure_high_alpha`):** $\alpha = 0.9$ (dao động Q-value mạnh); **Case 2 (`failure_low_episodes`):** `num_episodes = 500` (thiếu tập, chưa kịp hội tụ); **Case 3 (`failure_high_epsilon`):** $\varepsilon_{\min} = 0.5$ (khám phá quá cao, không ổn định). | `logs/failure_high_alpha.json`, `failure_low_episodes.json`, `failure_high_epsilon.json`, `logs/experiment_summary.csv`, `figures/03_failure_cases_diagnostics.png`. |
@@ -135,8 +135,7 @@ Lab2_FrozenLake/
 │   ├── lab2_description.md                  # Tài liệu đặc tả kiến trúc & thiết kế Lab 2 (file này)
 │   ├── q_learning.md                        # Đặc tả chi tiết thuật toán Q-Learning
 │   ├── visualize.md                         # Mô tả thiết kế 4 biểu đồ trực quan hóa
-│   ├── checklist_mastery.md                 # Bộ checklist ôn tập bài toán, kiến trúc & Q&A
-│   └── notes.md                             # Nhật ký thử nghiệm siêu tham số & troubleshooting
+│   └── checklist_mastery.md                 # Bộ checklist ôn tập bài toán, kiến trúc & Q&A
 │
 ├── notebooks/
 │   ├── 01-exploration.ipynb                 # Khám phá FrozenLake-v1 & kiểm tra API 5 biến
@@ -200,4 +199,4 @@ Luồng dữ liệu tách biệt rõ pha **Training** (khám phá $\varepsilon$-
 | **4. Thực nghiệm & Đánh giá** | `train_q_learning`, `train_sarsa`, lưới tham số | Chạy ma trận thí nghiệm E1–E4 trong `src/experiments.py`, đánh giá ở $\varepsilon = 0$ bằng `evaluate_policy()`, lưu JSON & CSV. | 8 tệp `outputs/logs/*.json`, `outputs/logs/experiment_summary.csv` |
 | **5. Trực quan hóa** | `outputs/logs/*.json` *(hoặc `mock/*.json`)* | Làm mượt `rewards` bằng `moving_average()`, vẽ 3 biểu đồ Learning Curve/Diagnostics và Heatmap `ACTION_ARROWS`. | `outputs/figures/01_...png` → `04_...png` |
 | **6. Kiểm thử & Tích hợp** | Toàn bộ `src/`, `tests/`, `notebooks/`, `main.py` | Chạy `pytest -v` (`22/22` tests), `python main.py --smoke-test` và `Restart & Run All` trên notebook tổng hợp. | `notebooks/05-final-report.ipynb` & bộ test pass 100% |
-| **7. Báo cáo & Trình bày** | `outputs/figures/*.png`, `outputs/logs/experiment_summary.csv`, `docs/notes.md` | Hoàn thiện biện luận 5 câu Phần C, dàn trang báo cáo và thiết kế Slide thuyết trình. | `outputs/report.md` & hồ sơ nộp Lab 2 |
+| **7. Báo cáo & Trình bày** | `outputs/figures/*.png`, `outputs/logs/experiment_summary.csv` | Hoàn thiện biện luận 5 câu Phần C, dàn trang báo cáo và thiết kế Slide thuyết trình. | `outputs/report.md` & hồ sơ nộp Lab 2 |
