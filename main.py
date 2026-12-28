@@ -1,8 +1,8 @@
 """Entry point chạy toàn bộ pipeline Lab 2 — FrozenLake (Q-Learning & SARSA).
 
 Cách dùng:
-    python main.py --smoke-test   # Kiểm tra nhanh nền tảng WP1.1 & đường dẫn outputs/
-    python main.py                # Chạy trọn bộ thực nghiệm (WP4) & vẽ biểu đồ (WP5) khi đã hoàn thiện
+    python main.py --smoke-test   # Kiểm tra nhanh cấu hình, môi trường & đường dẫn outputs/
+    python main.py                # Chạy trọn bộ thực nghiệm & vẽ 4 biểu đồ ra outputs/
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ def run_smoke_test() -> int:
         res = load_train_result_json(MOCK_LOGS_DIR / fname)
         validate_train_result(res, n_states=16, n_actions=4)
 
-    print("WP1.1 Smoke Test PASS!")
+    print("Smoke Test PASS!")
     print(f"  Initial state: {obs}")
     print(f"  Outputs dir  : {OUTPUTS_DIR}")
     print(f"  Logs dir     : {LOGS_DIR}")
@@ -62,33 +62,44 @@ def run_smoke_test() -> int:
 
 
 def run_full_pipeline() -> int:
-    """Điều phối chạy lần lượt WP4 (src/experiments.py) và WP5 (src/visualize.py)."""
+    """Điều phối chạy lần lượt thực nghiệm (src/experiments.py) và trực quan hóa (src/visualize.py)."""
     missing_modules: list[str] = []
+    missing_deps: list[tuple[str, str]] = []
     for mod_name in ("src.q_learning", "src.sarsa", "src.experiments", "src.visualize"):
         try:
             importlib.import_module(mod_name)
-        except ModuleNotFoundError:
-            missing_modules.append(mod_name)
+        except ModuleNotFoundError as exc:
+            if exc.name == mod_name:
+                missing_modules.append(mod_name)
+            else:
+                missing_deps.append((mod_name, exc.name or str(exc)))
 
     if missing_modules:
-        print("Chưa thể chạy full pipeline vì các module sau chưa được ghép vào src/:")
+        print("Chưa thể chạy full pipeline vì các module sau chưa có trong src/:")
         for mod in missing_modules:
             print(f"  - {mod}")
-        print("\nGợi ý: chạy `python main.py --smoke-test` để kiểm tra nền tảng WP1.1.")
+        print("\nGợi ý: chạy `python main.py --smoke-test` để kiểm tra cấu hình và môi trường.")
+        return 1
+
+    if missing_deps:
+        print("Chưa thể chạy full pipeline vì thiếu thư viện phụ thuộc:")
+        for mod, dep in missing_deps:
+            print(f"  - {dep} (khi nạp {mod})")
+        print("\nGợi ý: cài đặt lại bằng `pip install -r requirements.txt`.")
         return 1
 
     experiments_mod = importlib.import_module("src.experiments")
     visualize_mod = importlib.import_module("src.visualize")
 
-    if hasattr(experiments_mod, "run_all_experiments"):
-        experiments_mod.run_all_experiments()
-    else:
-        print("Cảnh báo: src.experiments chưa định nghĩa hàm run_all_experiments().")
+    if not hasattr(experiments_mod, "run_all_experiments"):
+        print("Lỗi: src.experiments chưa định nghĩa hàm run_all_experiments().")
+        return 1
+    if not hasattr(visualize_mod, "generate_all_figures"):
+        print("Lỗi: src.visualize chưa định nghĩa hàm generate_all_figures().")
+        return 1
 
-    if hasattr(visualize_mod, "generate_all_figures"):
-        visualize_mod.generate_all_figures()
-    else:
-        print("Cảnh báo: src.visualize chưa định nghĩa hàm generate_all_figures().")
+    experiments_mod.run_all_experiments()
+    visualize_mod.generate_all_figures()
 
     print(f"Hoàn tất pipeline! Kiểm tra kết quả tại:\n  - Logs   : {LOGS_DIR}\n  - Figures: {FIGURES_DIR}")
     return 0
@@ -99,7 +110,7 @@ def main() -> int:
     parser.add_argument(
         "--smoke-test",
         action="store_true",
-        help="Chạy kiểm chứng nhanh môi trường WP1.1 và thư mục outputs/",
+        help="Chạy kiểm chứng nhanh cấu hình, môi trường và thư mục outputs/",
     )
     args = parser.parse_args()
     if args.smoke_test:
